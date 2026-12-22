@@ -129,6 +129,8 @@ def load_history():
         return []
 
 
+TOPIK_THREADS = ["Skripsi", "Tesis", "Disertasi", "Statistik", "SmartPLS", "Penelitian", "Kuliah"]
+
 TEMA = [
     "tips dan trik menyusun Bab 3: desain dan pendekatan penelitian",
     "tips dan trik skripsi: judul, rumusan masalah, dan bimbingan",
@@ -199,7 +201,8 @@ Keluaran: HANYA JSON valid dengan kunci berikut, tanpa teks lain.
   "ajakan": "satu kalimat ajakan konsultasi, maks 120 karakter",
   "caption_ig": "caption 400-900 karakter, paragraf pendek, akhiri dengan ajakan dan 'link di bio'",
   "hashtag": ["5 sampai 8 hashtag relevan tanpa spasi"],
-  "teks_threads": "posting Threads maks 380 karakter, gaya percakapan, boleh diakhiri pertanyaan"
+  "teks_threads": "posting Threads maks 380 karakter, gaya percakapan, boleh diakhiri pertanyaan",
+  "topic_tag": "satu topik Threads yang paling relevan, pilih tepat satu dari: Skripsi, Tesis, Disertasi, Statistik, SmartPLS, Penelitian, Kuliah"
 }}
 Jumlah "slides" harus 4 atau 5."""
 
@@ -398,6 +401,7 @@ DEMO = {
     "ajakan": "Bingung membaca hasil SmartPLS? Konsultasikan analisismu.",
     "caption_ig": "Loading factor di bawah 0,7 sering bikin panik. Padahal keputusannya tidak sesederhana buang atau simpan.\n\nGeser untuk melihat cara menimbangnya.\n\nButuh pendampingan membaca hasil SmartPLS? Link di bio.",
     "hashtag": ["#plssem", "#smartpls", "#statistik", "#skripsi", "#tesis", "#analisisdata"],
+    "topic_tag": "SmartPLS",
     "teks_threads": "Loading factor 0,6 di SmartPLS: dibuang atau dipertahankan? Cek dulu dampaknya ke AVE dan composite reliability sebelum memutuskan. Kamu biasanya ambil keputusan yang mana?",
 }
 
@@ -429,7 +433,10 @@ def normalize(d):
         caption += "\n\n" + " ".join(tags[:8])
     threads = cut(d.get("teks_threads"), 380)
     link_line = f"\n\nKonsultasi: https://{LINK}"
+    tag = str(d.get("topic_tag") or "").strip().lstrip("#")
+    tag = next((t for t in TOPIK_THREADS if t.lower() == tag.lower()), "Skripsi")
     return {
+        "topic_tag": tag,
         "topik": cut(d.get("topik"), 100) or "Topik harian",
         "judul_cover": cut(d.get("judul_cover"), 90),
         "subjudul_cover": cut(d.get("subjudul_cover"), 130),
