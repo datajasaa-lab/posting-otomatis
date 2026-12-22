@@ -130,7 +130,8 @@ def post_threads(content, urls):
                        "status", {"FINISHED"}, {"ERROR", "EXPIRED"})
     j = api("POST", f"{base}/{TH_ID}/threads",
             data={"media_type": "CAROUSEL", "children": ",".join(children),
-                  "text": content["teks_threads"], "access_token": TH_TOKEN})
+                  "text": content["teks_threads"], "topic_tag": content.get("topic_tag") or "Skripsi",
+                  "access_token": TH_TOKEN})
     cid = j["id"]
     time.sleep(20)
     wait_container(f"{base}/{cid}", {"fields": "status", "access_token": TH_TOKEN},
